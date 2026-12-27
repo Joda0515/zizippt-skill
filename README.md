@@ -28,7 +28,7 @@
 
 ## 安装
 
-这是由助手调用的技能，不是 PowerPoint 插件，也不是双击运行的转换程序。以下以 God Agent 为例。
+这是由助手调用的技能，不是 PowerPoint 插件，也不是双击运行的转换程序。以下分别介绍 **Codex** 和 **God Agent** 的安装与调用方式。
 
 1. 在仓库顶部选择 **Code → Download ZIP**，完整解压。将直接包含 `SKILL.md` 的目录命名为 `zizippt-skill`，保留 `scripts/`、`references/` 和 `requirements.txt` 的相对位置。
 2. 在该目录打开终端，用助手实际使用的 Python 解释器安装依赖。
@@ -37,7 +37,9 @@
    python -m pip install -r requirements.txt
    ```
 
-3. 将该目录作为本地技能导入 God Agent。新建会话，在技能选择器里手动选择 `zizippt-skill`，确认入口标有 **V2.0 公开版**。升级时先备份旧目录，不要同时启用两个同名副本。
+3. 按所用客户端选择一种安装方式。升级时先备份旧目录，不要同时启用两个同名副本。
+   - **Codex**：将整个 `zizippt-skill` 文件夹放入项目根目录的 `.agents/skills/` 下，确保入口为 `.agents/skills/zizippt-skill/SKILL.md`。在该项目中打开 Codex，输入 `$zizippt-skill` 并附上任务说明。
+   - **God Agent**：将整个 `zizippt-skill` 文件夹作为本地技能导入。新建会话，在技能选择器中手动选择 `zizippt-skill`。
 4. 用下方第一条示例试做一页。打开 PPTX，试改一个数字、移动一个图形，再对照 PNG 检查字体、换行和位置。
 
 **验证环境**：Windows、Python 3.13、微软雅黑、桌面版 PowerPoint。原生制作依赖见 [requirements.txt](requirements.txt)。包内不含字体或 Office；读取 PDF、Word、Excel 时，可能还需 PyMuPDF、python-docx 或 openpyxl。
@@ -139,7 +141,7 @@ python scripts/layout_search.py --library "图库目录" --pick DEMO-A:1 DEMO-B:
 
 **安装后为什么没有自动运行？**
 
-入口默认手动启用。请新建会话并在技能选择器中选中它。若找不到，检查导入的目录下是否直接包含 `SKILL.md`。
+建议显式调用：在 Codex 中输入 `$zizippt-skill`，在 God Agent 中通过技能选择器选中它。若找不到，请检查技能目录下是否直接包含 `SKILL.md`，然后重启客户端再试。
 
 **每个元素都能编辑吗？**
 
