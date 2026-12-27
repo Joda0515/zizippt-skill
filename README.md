@@ -1,12 +1,18 @@
-![zizippt-skill V2.0 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
+![zizippt-skill V2.1 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
 
-# zizippt-skill · V2.0 Public
+# zizippt-skill · V2.1 Public
 
 **把规划文本、专业图件和项目清单，整理成可以在 PowerPoint 里继续修改的汇报稿。**
 
 适用于城市规划、城市设计和政府工作汇报。在 AI 助手中手动选择技能，提供材料并说明听众和任务。默认交付 **可编辑 PPTX、逐页 PNG 和总览图**，无需外部版式库。完整实渲流程需要 Windows 和桌面版 PowerPoint。
 
 [查看案例](#案例展示) · [安装](#安装) · [使用示例](#使用示例) · [设计思路](#设计思路) · [技术架构](#技术架构) · [常见问题](#常见问题)
+
+## V2.1 的工作方式
+
+- 材料缺少关键证据或真实图件时，默认主动查公开来源并核对原文。指定“只用原稿”“不联网”、保密或只改格式时不查；不对外发送非公开材料。公开检索不等于授权付费生成图片。
+- 先定读序，再定视觉主体。适合承载信息的实景可全幅；普通页根据数据、政策和图件的关系做第二轮精排，不依赖旧项目。
+- 初稿和成稿分别实渲，逐页复核。`polish_check.py` 核对记录与实际变化，不给审美打分。无实渲条件时明确交付待核稿。
 
 ## 案例展示
 
@@ -115,10 +121,12 @@
 ```powershell
 python scripts/check_pptx.py "项目/成稿.pptx"
 python scripts/rhythm_check.py "项目/成稿.pptx" --out "项目/读序.json"
+python scripts/render_preview.py "项目/初稿.pptx" --out "项目/初稿预览"
 python scripts/render_preview.py "项目/成稿.pptx" --out "项目/预览"
+python scripts/polish_check.py "项目/初稿预览" "项目/预览" --review "项目/复审.json" --out "项目/精排核对.json"
 ```
 
-`check_pptx.py` 返回 0 只表示检查范围内无提示，1 表示需要修复，2 需阅读输出区分参数问题与人工复核项。查看 `render.json` 和实际页面，核对图例、遮挡及换行。这三条命令不会从报告直接生成 PPTX。
+`check_pptx.py` 返回 0 只表示检查范围内无提示，1 表示需要修复，2 需阅读输出区分参数问题与人工复核项。查看 `render.json` 和实际页面，核对图例、遮挡及换行。`复审.json` 格式见[逐页核对说明](references/polish-pass.md)。这些命令不会从报告直接生成 PPTX。
 
 </details>
 
@@ -153,7 +161,7 @@ python scripts/layout_search.py --library "图库目录" --pick DEMO-A:1 DEMO-B:
 
 **会自动调用生图服务或使用历史项目吗？**
 
-默认独立构图，不需要历史项目或外部图库。调用生图服务前需要明确授权。只使用已有材料时，可在提示里说明“不生图、不查库”。
+默认独立构图，不需要历史项目或外部图库。调用生图服务前需要明确授权。只使用已有材料时，可在提示里说明“只用原稿、不联网、不生图、不查库”。
 
 **能处理非公开材料吗？**
 
