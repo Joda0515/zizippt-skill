@@ -1,6 +1,6 @@
-![zizippt-skill V2.1 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
+![zizippt-skill V3.0 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
 
-# zizippt-skill · V2.1 Public
+# zizippt-skill · V3.0 Public
 
 **把规划文本、专业图件和项目清单，整理成可以在 PowerPoint 里继续修改的汇报稿。**
 
@@ -8,7 +8,11 @@
 
 [查看案例](#案例展示) · [安装](#安装) · [使用示例](#使用示例) · [设计思路](#设计思路) · [技术架构](#技术架构) · [常见问题](#常见问题)
 
-## V2.1 的工作方式
+[下载 V3.0 稳定版](https://github.com/Joda0515/zizippt-skill/releases/download/v3.0/zizippt-skill-V3.0-Public.zip) · [版本说明](https://github.com/Joda0515/zizippt-skill/releases/tag/v3.0)
+
+## V3.0 的工作方式
+
+新建或深度重排时，助手按[八阶段项目流程](references/studio.md)记录材料、制作与复核结果，不需要用户填写 JSON。逐页核对计划与实际嵌入的图片，结合 [12 张虚构标尺与原生组件](references/craft.md)选择表达方式。若出现连续页面图形过于单一等风险，需对代表页做[备选设计比较](references/second-look.md)，看过实际效果后再决定是否采用。
 
 - 材料缺少关键证据或真实图件时，默认主动查公开来源并核对原文。指定“只用原稿”“不联网”、保密或只改格式时不查；不对外发送非公开材料。公开检索不等于授权付费生成图片。
 - 先定读序，再定视觉主体。适合承载信息的实景可全幅；普通页根据数据、政策和图件的关系做第二轮精排，不依赖旧项目。
@@ -36,7 +40,7 @@
 
 这是由助手调用的技能，不是 PowerPoint 插件，也不是双击运行的转换程序。以下分别介绍 **Codex** 和 **God Agent** 的安装与调用方式。
 
-1. 在仓库顶部选择 **Code → Download ZIP**，完整解压。将直接包含 `SKILL.md` 的目录命名为 `zizippt-skill`，保留 `scripts/`、`references/` 和 `requirements.txt` 的相对位置。
+1. 下载上方稳定版安装包并完整解压，保留 `references/benchmarks/` 下的 12 张图片。也可在仓库顶部选择 **Code → Download ZIP**。将直接包含 `SKILL.md` 的目录命名为 `zizippt-skill`，保留 `scripts/`、`references/` 和 `requirements.txt` 的相对位置。
 2. 在该目录打开终端，用助手实际使用的 Python 解释器安装依赖。
 
    ```powershell
@@ -99,7 +103,13 @@
 
 ## 技术架构
 
-### 四个阶段，十二个步骤
+### 八个执行阶段
+
+[studio.py](scripts/studio.py) 依次执行 `brief → research → assets → plan → draft → critique → final → accept`。先确认任务与研究范围，再核对素材、规划页面、实渲初稿、提出修改、复渲成稿并验收。验收返回 `3` 表示仍待审图，不能据此交付正式稿。
+
+### 设计工作分解：四个阶段，十二个步骤
+
+下图按汇报设计任务展开，不是脚本命令清单。
 
 向助手提供材料，说明向谁汇报、希望讲清什么。助手依次完成材料研判、汇报策划、设计制作与精排交付。点击下图可查看每一步的任务和阶段成果。
 
@@ -114,7 +124,7 @@
 - **PowerPoint 渲染与人工复核**：检查格式与读序，导出初稿，按[精排规则](references/polish-pass.md)检查图文、标注、遮挡及数据口径。修改后重新渲染并试改关键对象。
 
 <details>
-<summary>已有 PPTX，如何运行检查？</summary>
+<summary>已有 PPTX，如何做单项检查？（不替代完整验收）</summary>
 
 在技能根目录执行。替换为实际路径，每轮使用新的报告名和空预览目录。
 

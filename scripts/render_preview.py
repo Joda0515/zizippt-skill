@@ -1,5 +1,6 @@
 """Export native PNGs using desktop PowerPoint, without changing the source."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -46,9 +47,15 @@ def main():
     if not source.is_file() or source.suffix.lower()!='.pptx':parser.error('请选择现有的 PPTX')
     dest.mkdir(parents=True,exist_ok=True)
     if any(dest.iterdir()):parser.error('请指定空的预览目录，避免覆盖旧稿')
+    original=hashlib.sha256(source.read_bytes()).hexdigest()
     env=dict(os.environ,ZIZI_INPUT=str(source),ZIZI_OUTPUT=str(dest))
     subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',EXPORT],env=env,check=True)
     report=json.loads((dest/'render.json').read_text(encoding='utf-8-sig'))
+    if hashlib.sha256(source.read_bytes()).hexdigest()!=original:
+        parser.error('渲染期间文稿已变化，请另用新目录重新导出')
+    report['source_sha256']=original
+    report['png_sha256']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in dest.glob('slide-*.png')}
+    (dest/'render.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
     n=report['pages']; cols=1 if n<=3 else 2 if n<=10 else 3
     w=900 if cols==1 else 640 if cols==2 else 480
     h=round(w*report['height']/report['width'])
