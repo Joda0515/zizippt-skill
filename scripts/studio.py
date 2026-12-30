@@ -1,5 +1,7 @@
 """Local project gates. No network calls, uploads or writes to input slides."""
 import argparse
+import evidence as proof
+from diagram_check import audit
 from collections import Counter
 import hashlib
 import json
@@ -61,6 +63,7 @@ def validate(root, stage):
         ensure(brief.get('local_basis') in ('input_only','confidential','offline','format_only','fiction'), 'local 必须注明 local_basis；隔离旧项目不等同于禁止公开研究')
     count=brief.get('pages')
     ensure(type(count) is int and count>0,'pages 须为正整数')
+    proof.gaps(brief)
     evidence=[brief]
     if stage=='brief':return evidence
     research=read(root/'research.json')
@@ -77,13 +80,13 @@ def validate(root, stage):
             link=urlsplit(row['url']);ensure(link.scheme in ('http','https') and link.hostname,'无效来源网址')
         sources[row['id']]=row
     ensure(sources,'至少列一条材料来源')
-    if brief['mode']=='public' and not any(r['kind']=='web' for r in sources.values()):
-        fields(research,'no_web_reason','未补公开资料')
-    evidence.append(research)
+    fingerprints=proof.reading(root,brief,sources,local,digest)
+    evidence.append((research,fingerprints))
     if stage=='research':return evidence
     assets=read(root/'assets.json');files=[]
     for i,item in rows(assets,count,'assets'):
         fields(item,'role need search choice',f'素材 {i}')
+        proof.visual(item,sources,brief['mode']=='public')
         ensure(item['role'] in ('scene','photo','map','native','text','mixed'),f'{i} 素材角色错误')
         ensure(isinstance(item.get('files'),list),f'{i} files 须为数组')
         if item['role'] in ('scene','photo','map','mixed'):
@@ -103,6 +106,7 @@ def validate(root, stage):
         fields(item,'claim first layout background craft anchor benchmark',f'构图 {i}')
         ids=item.get('sources');ensure(isinstance(ids,list) and ids and set(ids)<=sources.keys(),f'{i} 论据来源不全')
         ensure(all(f['source'] in ids for f in assets[i-1]['files']),f'{i} 构图未关联素材来源')
+        proof.choice(item,sources,brief['mode']=='public')
     evidence.append(plan)
     return evidence
 
@@ -117,6 +121,9 @@ def deck_info(root,version,assets,plan):
         wanted=Counter(digest(local(root,f['path']).read_bytes()) for f in asset['files'])
         ensure(not wanted-actual,f'{version} 第{i}页缺计划图片或嵌入版本不一致')
         ensure(not actual-wanted,f'{version} 第{i}页存在未登记图像，补充来源和用途')
+    findings=audit(deck,plan)
+    (root/'.studio'/f'{version}-geometry.json').write_text(json.dumps(findings,ensure_ascii=False,indent=2),encoding='utf8')
+    if findings['errors']:raise ValueError('；'.join(findings['errors']))
     return path
 
 
@@ -169,6 +176,7 @@ def run(root,stage):
     (state/'format.txt').write_text(fmt.stdout+fmt.stderr,encoding='utf8')
     ensure(fmt.returncode in (0,2) and not fmt.stderr.strip(), '格式错误，见 .studio/format.txt')
     rhythm=inspect(path);flags=list(rhythm['review'])
+    flags.extend(read(state/'final-geometry.json')['review'])
     if fmt.returncode==2:flags.append('核对 .studio/format.txt 中的标签、字号或继承属性')
     if export['warnings']:flags.append('检查 final/render.json 尺寸警告')
     if any(a['role']=='native' for a in assets):
@@ -195,6 +203,8 @@ def run(root,stage):
         save('记录与画面矛盾');print(report['issues']);return 1
     from second_look import require_trial
     candidates=require_trial(report)
+    priority=[n for n,p in enumerate(plan,1) if p.get('trial') is True or p['diagram'] in ('swimlane','blueprint','sankey','fishbone','exploded','layers')]
+    if priority:candidates=priority
     if candidates:
         from second_look import inspect_trial
         report['trial_candidates']=candidates
@@ -203,6 +213,10 @@ def run(root,stage):
             print('请先试排一个代表页，见 references/second-look.md；可选页',candidates)
             return 3
         trial=inspect_trial(root,plan,candidates,path,render)
+        geometry=audit(Presentation(root/'alternative.pptx'))
+        (state/'alternative-geometry.json').write_text(json.dumps(geometry,ensure_ascii=False,indent=2),encoding='utf8')
+        if geometry['errors']:raise ValueError('；'.join(geometry['errors']))
+        report['attention'].extend('备选页 '+v for v in geometry['review'])
         report['trial']=trial
         report['attention'].append(f"第{trial['page']}页：查看 trial-compare.png，说明取舍。备选更好时先回到成稿修订。")
         stamp=mark([stamp,trial]);report['revision']=stamp
@@ -213,6 +227,7 @@ def run(root,stage):
     verdict=read(response);fields(verdict,'reviewer edit_test','复核')
     for i,reviewed in rows(verdict.get('pages'),len(plan),'最终复核'):
         fields(reviewed,'location evidence',f'最终复核 {i}')
+        proof.notes(reviewed,'accuracy benefit',f'第{i}页语义及阅读收益')
         if reviewed.get('pass') is not True:report['issues'].append(f'{i} 审图要求返工')
     answers=verdict.get('answers')
     ensure(isinstance(answers,list) and len(answers)==len(report['attention']) and all(isinstance(x,str) and x.strip() for x in answers),'逐条回答核查提示')

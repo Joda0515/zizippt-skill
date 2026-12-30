@@ -1,6 +1,8 @@
-![zizippt-skill V3.0 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
+![zizippt-skill V3.1 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
 
-# zizippt-skill · V3.0 Public
+# zizippt-skill · V3.1 Public
+
+V3.1 新增[常规政府汇报案例页设计指南](references/case-page.md)和 [15 种可编辑图解及中文标杆](references/diagram-selection.md)。制作时先核实资料，再根据现场、数据和实施办法安排页面。升级前请备份旧版，使用旧项目时按[执行单](references/studio.md)补齐研究与选材记录。
 
 **把规划文本、专业图件和项目清单，整理成可以在 PowerPoint 里继续修改的汇报稿。**
 
@@ -8,13 +10,13 @@
 
 [查看案例](#案例展示) · [安装](#安装) · [使用示例](#使用示例) · [设计思路](#设计思路) · [技术架构](#技术架构) · [常见问题](#常见问题)
 
-[下载 V3.0 稳定版](https://github.com/Joda0515/zizippt-skill/releases/download/v3.0/zizippt-skill-V3.0-Public.zip) · [版本说明](https://github.com/Joda0515/zizippt-skill/releases/tag/v3.0)
+[下载 V3.1 稳定版](https://github.com/Joda0515/zizippt-skill/releases/download/v3.1/zizippt-skill-V3.1-Public.zip) · [版本说明](https://github.com/Joda0515/zizippt-skill/releases/tag/v3.1)
 
-## V3.0 的工作方式
+## V3.1 的工作方式
 
 新建或深度重排时，助手按[八阶段项目流程](references/studio.md)记录材料、制作与复核结果，不需要用户填写 JSON。逐页核对计划与实际嵌入的图片，结合 [12 张虚构标尺与原生组件](references/craft.md)选择表达方式。若出现连续页面图形过于单一等风险，需对代表页做[备选设计比较](references/second-look.md)，看过实际效果后再决定是否采用。
 
-- 材料缺少关键证据或真实图件时，默认主动查公开来源并核对原文。指定“只用原稿”“不联网”、保密或只改格式时不查；不对外发送非公开材料。公开检索不等于授权付费生成图片。
+- 公开研究模式先查公开来源并核对原文，单独寻找视觉资料，按页记录取舍。指定“只用原稿”“不联网”、保密或只改格式时不查；不对外发送非公开材料。公开检索不等于授权付费生成图片。
 - 先定读序，再定视觉主体。适合承载信息的实景可全幅；普通页根据数据、政策和图件的关系做第二轮精排，不依赖旧项目。
 - 初稿和成稿分别实渲，逐页复核。`polish_check.py` 核对记录与实际变化，不给审美打分。无实渲条件时明确交付待核稿。
 
