@@ -1,14 +1,14 @@
-![zizippt-skill V3.1 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
+![zizippt-skill V3.2 Public｜城市规划与城市设计汇报](assets/showcase/cover.png)
 
-# zizippt-skill · V3.1 Public
+# zizippt-skill · V3.2 Public
 
 **面向城市规划、城市设计和政府工作汇报的 AI 技能。** 把规划文本、专业图件和项目台账整理成 **可编辑 PPTX、逐页 PNG 和总览图**。
 
-同一张设施覆盖率表，领导可能问“哪项提升最多”，也可能问“哪项覆盖最广”。在[这组示例](assets/tests/dumbbell.png)中，养老服务提升了 **43 个百分点**，生鲜零售的最终覆盖率最高，达到 **94%**。ZiziPPT 把前后读数和变化量放在同一行，两种判断都能当场核对。
+**V3.2 把研究、排版和审图连起来。** 制作前[筛选能回答问题的材料](references/focus.md)，初稿后[检查关键证据是否进入正文](references/page-review.md)，再用[匿名 A/B 对照](references/reader.md)复核读者第一眼看到的结论。
 
 [查看案例](#案例展示) · [安装](#安装) · [使用示例](#使用示例) · [设计思路](#设计思路) · [技术架构](#技术架构) · [常见问题](#常见问题)
 
-[下载 V3.1 稳定版](https://github.com/Joda0515/zizippt-skill/releases/download/v3.1/zizippt-skill-V3.1-Public.zip) · [版本说明](https://github.com/Joda0515/zizippt-skill/releases/tag/v3.1)
+[下载 V3.2 稳定版](https://github.com/Joda0515/zizippt-skill/releases/download/v3.2/zizippt-skill-V3.2-Public.zip) · [版本说明](https://github.com/Joda0515/zizippt-skill/releases/tag/v3.2)
 
 ## ZiziPPT 的特点
 
@@ -32,6 +32,36 @@
 </details>
 
 ## 案例展示
+
+### 三个城市更新问题，三种汇报方式
+
+[下载三页可编辑 PowerPoint](assets/cases/urban-renewal.pptx?raw=true) · [查看三页总览](assets/cases/overview.png)
+
+三页分别展示空间改造、社区运营和政策解读。公开展示版依据报道和政策文件重绘，图形、数字、文字都可以在 PowerPoint 中修改。每页备注附资料链接，现场照片可在原报道中查看。
+
+#### 上海杨浦滨江｜水厂还在供水，行人怎么沿江通过？
+
+把水厂旁的栈桥和旧仓库的屋顶花园放在一起看。图中区分了 **约 2.8 公里的岸线**与 **535 米的栈桥**，并说明两处工业设施如何向市民开放。
+
+[![上海杨浦滨江的水厂栈桥与绿之丘](assets/cases/river.png)](assets/cases/river.png)
+
+[滨江更新纪实](https://www.shio.gov.cn/TrueCMS/shxwbgs/ywts/content/d60dab4f-ee91-46e6-a4e9-3d623578c955.html) · [栈桥和屋顶实景](https://m.thepaper.cn/baijiahao_9263889) · [杨浦区政府介绍绿之丘](https://www.shyp.gov.cn/shypq/myyp/20250307/475627.html)
+
+#### 重庆民主村｜居民意见怎样变成共享设施？
+
+把居民议事、集中建设和实际运营放在同一页。读者可以分别核对意见采纳数量、腾地规模、食堂服务人次和便民摊位的运营方式。
+
+[![民主村完整社区的居民参与、设施建设与日常服务](assets/cases/community.png)](assets/cases/community.png)
+
+[试点范围](https://www.cqpma.com/rdzx/6947.html) · [居民议事](https://www.cqnews.net/web/content_1567581989719265281.html) · [建筑改造](https://zfcxjw.cq.gov.cn/zwxx_166/jdtp/202411/t20241101_13764712.html) · [食堂和巧匠坊运营](https://www.thepaper.cn/newsDetail_forward_33757989)
+
+#### 城市更新政策｜体检发现上下楼难，就能装电梯吗？
+
+把居民追问与政策依据逐行对照，用深圳长江花园解释不同单元的进展为何有别。报道发表于 2024 年，早于 2025 年《意见》，仅用来说明实际情境。
+
+[![电梯加装条件、规划实施和居民参与的逐项对读](assets/cases/policy.png)](assets/cases/policy.png)
+
+[两办《意见》原文](https://www.gov.cn/zhengce/202505/content_7023880.htm) · [新华社现场报道](https://www.news.cn/politics/20240308/6e2f584227da428689adc0dde1e82f52/c.html)
 
 ### 四道可以自己复测的汇报题
 

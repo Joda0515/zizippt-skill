@@ -1,6 +1,8 @@
 """Local project gates. No network calls, uploads or writes to input slides."""
 import argparse
 import evidence as proof
+import page_review
+import editorial
 from diagram_check import audit
 from collections import Counter
 import hashlib
@@ -107,6 +109,9 @@ def validate(root, stage):
         ids=item.get('sources');ensure(isinstance(ids,list) and ids and set(ids)<=sources.keys(),f'{i} 论据来源不全')
         ensure(all(f['source'] in ids for f in assets[i-1]['files']),f'{i} 构图未关联素材来源')
         proof.choice(item,sources,brief['mode']=='public')
+        if brief.get('page_review') is True:
+            ensure(item.get('proof'),f'第{i}页请登记正文证据 proof')
+        page_review.plan_check(item)
     evidence.append(plan)
     return evidence
 
@@ -121,6 +126,9 @@ def deck_info(root,version,assets,plan):
         wanted=Counter(digest(local(root,f['path']).read_bytes()) for f in asset['files'])
         ensure(not wanted-actual,f'{version} 第{i}页缺计划图片或嵌入版本不一致')
         ensure(not actual-wanted,f'{version} 第{i}页存在未登记图像，补充来源和用途')
+    delivery=page_review.inspect(deck,plan)
+    (root/'.studio'/f'{version}-evidence.json').write_text(json.dumps(delivery,ensure_ascii=False,indent=2),encoding='utf8')
+    if version=='final' and delivery['errors']:raise ValueError('；'.join(delivery['errors']))
     findings=audit(deck,plan)
     (root/'.studio'/f'{version}-geometry.json').write_text(json.dumps(findings,ensure_ascii=False,indent=2),encoding='utf8')
     if findings['errors']:raise ValueError('；'.join(findings['errors']))
@@ -158,12 +166,22 @@ def run(root,stage):
         else:
             ensure(p.exists() and read(p).get('signature')==mark(obj), f'缺少或已更改 {k}，请先运行该阶段')
     for step in STAGES[:4]:
-        inputs=validate(root,step);record(step,inputs)
+        inputs=validate(root,step)
+        if step=='research':
+            candidates=editorial.shortlist(root,inputs[1][0])
+            editorial.save(root,'candidates.json',candidates)
+            if stage==step:print('请阅读 .studio/candidates.json 选择对判断有帮助的材料',len(candidates))
+        record(step,inputs)
         if stage==step:return 0
     brief,research,assets,files,plan=inputs
     path=deck_info(root,'draft',assets,plan);export=render(root,'draft',path)
     inputs.append(export);record('draft',inputs)
     if stage=='draft':
+        evidence_check=read(state/'draft-evidence.json')
+        details=editorial.analyse(Presentation(path),plan,candidates)
+        editorial.save(root,'draft-focus.json',details)
+        print('初稿证据复核',evidence_check['errors']+evidence_check['review']+details['review'])
+        print('可能未用的读数，按需核对，不要求全部上页',list(dict.fromkeys(x['measure'] for x in details['unmatched']))[:16])
         print('初稿尺寸提示',export['warnings']);return 0
     critique=read(root/'critique.json')
     for i,item in rows(critique,len(plan),'critique'):
@@ -176,6 +194,11 @@ def run(root,stage):
     (state/'format.txt').write_text(fmt.stdout+fmt.stderr,encoding='utf8')
     ensure(fmt.returncode in (0,2) and not fmt.stderr.strip(), '格式错误，见 .studio/format.txt')
     rhythm=inspect(path);flags=list(rhythm['review'])
+    delivery=read(state/'final-evidence.json')
+    details=editorial.analyse(Presentation(path),plan,candidates)
+    editorial.save(root,'final-focus.json',details)
+    flags.extend(details['review'])
+    flags.extend(delivery['review'])
     flags.extend(read(state/'final-geometry.json')['review'])
     if fmt.returncode==2:flags.append('核对 .studio/format.txt 中的标签、字号或继承属性')
     if export['warnings']:flags.append('检查 final/render.json 尺寸警告')
@@ -195,6 +218,8 @@ def run(root,stage):
         if item['decision']=='rework' and not change['changed']:report['issues'].append(f'{i} 要求返工但未变')
         if change['category']=='样式调整':report['attention'].append(f'{i} 仅样式变化，核查是否解决原问题')
     report['attention'].extend(flags)
+    report['evidence']=delivery['pages']
+    report['focus']=details
     def save(status):
         report['status']=status
         (root/'audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
@@ -204,7 +229,9 @@ def run(root,stage):
     from second_look import require_trial
     candidates=require_trial(report)
     priority=[n for n,p in enumerate(plan,1) if p.get('trial') is True or p['diagram'] in ('swimlane','blueprint','sankey','fishbone','exploded','layers')]
-    if priority:candidates=priority
+    if priority or delivery['trial']:candidates=sorted(set(priority+delivery['trial']))
+    if not candidates and (brief.get('page_review') is True or brief.get('reader_review') is True):
+        candidates=[i for i,r in enumerate(plan,1) if r['diagram']!='text'] or [1]
     if candidates:
         from second_look import inspect_trial
         report['trial_candidates']=candidates
@@ -217,6 +244,13 @@ def run(root,stage):
         (state/'alternative-geometry.json').write_text(json.dumps(geometry,ensure_ascii=False,indent=2),encoding='utf8')
         if geometry['errors']:raise ValueError('；'.join(geometry['errors']))
         report['attention'].extend('备选页 '+v for v in geometry['review'])
+        if brief.get('reader_review') is True:
+            import reader
+            pair=reader.compare(root,trial['page'],plan[trial['page']-1].get('proof',[]))
+            trial['reader']=pair
+            print('请先让独立读者看 .studio/reader/small.png、A.png、B.png，填写 verdict.reader')
+            if pair['alternative_unmatched']:
+                report['attention'].append('备选以下短语未逐字匹配，请核实是否保留相同事实和限定：'+'、'.join(pair['alternative_unmatched']))
         report['trial']=trial
         report['attention'].append(f"第{trial['page']}页：查看 trial-compare.png，说明取舍。备选更好时先回到成稿修订。")
         stamp=mark([stamp,trial]);report['revision']=stamp
@@ -231,6 +265,9 @@ def run(root,stage):
         if reviewed.get('pass') is not True:report['issues'].append(f'{i} 审图要求返工')
     answers=verdict.get('answers')
     ensure(isinstance(answers,list) and len(answers)==len(report['attention']) and all(isinstance(x,str) and x.strip() for x in answers),'逐条回答核查提示')
+    if 'reader' in report.get('trial',{}):
+        issue=reader.check_choice(verdict.get('reader'),report['trial']['reader'])
+        if issue:report['issues'].append(issue)
     report['verdict']=verdict
     if report['issues']:save('需返工');return 1
     save('检查完成；审美与事实以复审者判断为准');return 0

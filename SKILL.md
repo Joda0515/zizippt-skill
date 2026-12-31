@@ -4,7 +4,13 @@ description: 按个人规划汇报风格，把规划文本、图件、新闻稿�
 disable-model-invocation: true
 ---
 
-# 个人规划汇报设计师｜V3.1 公开版
+# 个人规划汇报设计师｜V3.2 公开版
+
+**新建或深排时先读 `references/reader.md`。** 在 brief 写 `page_review:true` 和 `reader_review:true`。把代表页按两种阅读任务实际构图，保留同一批证据。`scripts/reader.py` 由 accept 生成匿名画面。让独立读者只凭画面复述判断和限定，再决定交付哪个版本。
+
+**先确定听众带走的答案。** 新作或深排读 `references/focus.md`。research 后打开 `.studio/candidates.json`，从阅读材料中选择最能解释结果的事实。plan 的 proof 标出主判断和对应图注，带现场图的关键页给照片命名并用 image 关联。初稿对照 `.studio/draft-focus.json` 看最醒目的内容是否回答了听众问题，至少对代表页做一次多方案比较。`scripts/editorial.py` 已接入 studio。
+
+新建及深排先读 `references/page-review.md`。先明确听众会追问什么，找出一项支撑判断的证据和一项限定或解释，再落到具体位置。计划写 proof，初稿看 `.studio/draft-evidence.json`，成稿核实文字与图是否真正对应。`scripts/page_review.py` 已接入 studio。
 
 **常规政府汇报先读 `references/case-page.md`。** 优先组织同一案例的真实现场、关键读数、实施办法和结果。明确新增证据落在页面何处，再定构图。主题造型仅在帮助读懂比例、位置或过程时作为备选。按页选择，不套用固定位置和栏数。
 
